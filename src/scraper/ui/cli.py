@@ -8,6 +8,7 @@ import asyncio
 
 import typer
 from rich.console import Console
+from rich.markup import escape
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 
@@ -78,10 +79,10 @@ def crawl(
                 try:
                     response = await engine.fetch(request)
                     stats["pages"] += 1
-                    console.print(f"  [green]✓[/green] {response.url} ({response.status_code})")
+                    console.print(f"  [green]✓[/green] {escape(response.url)} ({response.status_code})")
                 except Exception as e:
                     stats["errors"] += 1
-                    console.print(f"  [red]✗[/red] {start_url}: {e}")
+                    console.print(f"  [red]✗[/red] {escape(start_url)}: {escape(str(e))}")
 
             progress.update(task, completed=True)
 
