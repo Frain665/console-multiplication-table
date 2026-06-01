@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Data
+data/raw/*
+data/processed/*
+data/exports/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/exports/.gitkeep
+
+# Config with secrets
+config/*.local.yaml
+.env
+*.key
+
+# Docker
+.docker/
+
+# Testing
+.coverage
+coverage/
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+benchmarks/
+
+# Logs
+logs/
+*.log
+loguru*.log
+
+# Playwright
+__playwright__/
+
+# Celery
+celerybeat-schedule/
+celerybeat.pid
+
+# Database
+*.db
+*.sqlite3

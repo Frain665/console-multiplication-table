@@ -1,0 +1,120 @@
+# ═══════════════════════════════════════
+# Настройки веб-скрапера
+# ═══════════════════════════════════════
+
+scraper:
+  name: web-scraper
+  version: 0.1.0
+  base_url: ""
+  allowed_domains: []
+  start_urls: []
+  respect_robots_txt: true
+  obey_crawl_delay: true
+  max_requests: 0  # 0 = unlimited
+  max_depth: 3
+  max_pages_per_domain: 1000
+  incremental: false
+
+engine:
+  backend: httpx  # httpx | playwright | auto
+  concurrency: 10
+  timeout: 30.0
+  max_redirects: 5
+  http2: true
+  verify_ssl: true
+  follow_redirects: true
+  retry_on_failure: true
+  max_retries: 3
+  retry_backoff: 1.0
+  retry_backoff_max: 60.0
+  semaphore_size: 20
+
+playwright:
+  headless: true
+  viewport:
+    width: 1920
+    height: 1080
+  user_data_dir: null
+  slow_mo: 50
+  timeout: 30000
+  stealth: true
+  block_resources:
+    - image
+    - media
+    - font
+    - stylesheet
+
+throttler:
+  enabled: true
+  min_delay: 1.0
+  max_delay: 5.0
+  adaptive: true
+  auto_throttle_enabled: true
+  auto_throttle_start_delay: 1.0
+  auto_throttle_max_delay: 60.0
+  auto_throttle_target_concurrency: 1.0
+
+middleware:
+  proxy:
+    enabled: false
+    rotation: round_robin  # round_robin | random | weighted
+    list_path: config/proxies.txt
+    check_url: https://httpbin.org/ip
+    check_timeout: 10
+    refresh_interval: 300
+    max_failures: 3
+
+  user_agent:
+    rotation: true
+    mode: random  # random | round_robin | mobile_only | desktop_only
+    list:
+      - Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+      - Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0
+      - Mozilla/5.0 (Macintosh; Intel Mac OS X 14_2) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Safari/605.1.15
+
+  cache:
+    enabled: true
+    backend: sqlite  # sqlite | redis | memory
+    ttl: 3600
+    max_size: 500
+    ignore_params:
+      - utm_source
+      - utm_medium
+      - utm_campaign
+      - fbclid
+
+  captcha:
+    solver: none  # none | anticaptcha | twocaptcha | capsolver
+    api_key: ""
+    auto_detect: true
+    timeout: 120
+
+storage:
+  database:
+    enabled: true
+    url: ${DATABASE_URL}
+    pool_size: 10
+    max_overflow: 20
+    echo: false
+
+  queue:
+    enabled: true
+    url: ${REDIS_URL}
+    max_retries: 3
+    task_timeout: 600
+
+  export:
+    formats:
+      - csv
+      - json
+      - parquet
+    directory: data/exports
+    compress: false
+
+logging:
+  level: INFO
+  format: json  # json | text
+  file: logs/scraper.log
+  rotation: 100 MB
+  retention: 30 days
+  propagate: false

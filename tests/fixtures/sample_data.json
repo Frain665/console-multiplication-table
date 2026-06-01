@@ -1,0 +1,11 @@
+{
+    "site": "Test Site",
+    "pages": [
+        {"url": "https://example.com/page1", "title": "Page 1", "status": 200},
+        {"url": "https://example.com/page2", "title": "Page 2", "status": 404}
+    ],
+    "meta": {
+        "crawled_at": "2024-01-01T00:00:00Z",
+        "total": 2
+    }
+}

@@ -1,0 +1,152 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "web-scraper"
+version = "0.1.0"
+description = "Мощный асинхронный веб-скрапер с поддержкой Playwright, обходом защит и распределёнными очередями"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Devis Krein", email = "devis@example.com" },
+]
+
+keywords = ["scraper", "crawler", "web-scraping", "playwright", "async"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP",
+    "Framework :: AsyncIO",
+]
+
+dependencies = [
+    "httpx>=0.27.0",
+    "playwright>=1.40.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.1.0",
+    "parsel>=1.9.0",
+    "cssselect>=1.2.0",
+    "fake-useragent>=1.5.0",
+    "sqlalchemy[asyncio]>=2.0.25",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.0",
+    "redis[hiredis]>=5.0.0",
+    "celery>=5.3.0",
+    "loguru>=0.7.2",
+    "pyyaml>=6.0.1",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "typer>=0.9.0",
+    "rich>=13.7.0",
+    "click>=8.1.0",
+    "orjson>=3.9.0",
+    "aiofiles>=23.2.0",
+    "tenacity>=8.2.0",
+    "bloom-filter2>=2.0.0",
+    "polars>=0.20.0",
+    "openpyxl>=3.1.0",
+    "pyarrow>=14.0.0",
+    "pillow>=10.1.0",
+    "cloudscraper>=1.2.71",
+    "curl-cffi>=0.5.10",
+    "undetected-playwright>=0.1.0",
+    "streamlit>=1.30.0",
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.25.0",
+    "prometheus-client>=0.20.0",
+    "aiosqlite>=0.20.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "pytest-xdist>=3.5.0",
+    "pytest-benchmark>=4.0.0",
+    "respx>=0.20.0",
+    "ruff>=0.2.0",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.0",
+    "hypothesis>=6.92.0",
+    "faker>=20.0.0",
+    "docker>=7.0.0",
+    "testcontainers>=4.0.0",
+]
+docs = [
+    "mkdocs>=1.5.0",
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.24.0",
+]
+all = [
+    "web-scraper[dev]",
+    "web-scraper[docs]",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["scraper*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "ARG", "PTH", "PLC", "PLE", "RUF"]
+ignore = ["E501", "ARG001", "ARG002"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+strict_optional = true
+no_implicit_optional = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "slow: медленные тесты",
+    "e2e: end-to-end тесты",
+    "integration: интеграционные тесты",
+    "network: тесты, требующие сеть",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["src/scraper"]
+omit = ["tests/*", "*/__init__.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+[tool.celery]
+task_serializer = "json"
+result_serializer = "json"
+accept_content = ["json"]
+timezone = "UTC"
+enable_utc = true
