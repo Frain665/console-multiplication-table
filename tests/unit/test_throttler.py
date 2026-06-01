@@ -18,7 +18,7 @@ async def test_throttler_disabled():
 
 @pytest.mark.asyncio
 async def test_throttler_enabled():
-    throttler = Throttler(enabled=True, min_delay=0.01, max_delay=0.1)
+    throttler = Throttler(enabled=True, min_delay=0.01, max_delay=0.1, auto_throttle_enabled=False)
     import time
     start = time.monotonic()
     await throttler.acquire("https://example.com")
@@ -29,7 +29,7 @@ async def test_throttler_enabled():
 
 @pytest.mark.asyncio
 async def test_throttler_per_domain():
-    throttler = Throttler(enabled=True, min_delay=0.01, max_delay=0.1)
+    throttler = Throttler(enabled=True, min_delay=0.01, max_delay=0.1, auto_throttle_enabled=False, respect_robots=False)
     import time
     start = time.monotonic()
     await throttler.acquire("https://a.com/page1")

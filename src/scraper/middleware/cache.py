@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
 
+import aiosqlite
 from loguru import logger
 
 
@@ -68,55 +68,73 @@ class SQLiteBackend(CacheBackend):
     def __init__(self, db_path: str = "data/cache.db", max_size: int = 500):
         self._path = Path(db_path)
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(str(self._path))
-        self._conn.execute(
-            "CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT, expires REAL)"
-        )
-        self._conn.execute(
-            "CREATE INDEX IF NOT EXISTS idx_expires ON cache(expires)"
-        )
-        self._conn.commit()
         self._max_size = max_size
+        self._conn: aiosqlite.Connection | None = None
+
+    async def _get_conn(self) -> aiosqlite.Connection:
+        if self._conn is None:
+            self._conn = await aiosqlite.connect(str(self._path))
+            self._conn.row_factory = aiosqlite.Row
+            await self._conn.execute(
+                "CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT, expires REAL)"
+            )
+            await self._conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_expires ON cache(expires)"
+            )
+            await self._conn.commit()
+        return self._conn
 
     async def get(self, key: str) -> dict[str, Any] | None:
-        cursor = self._conn.execute(
+        conn = await self._get_conn()
+        cursor = await conn.execute(
             "SELECT value, expires FROM cache WHERE key = ?", (key,)
         )
-        row = cursor.fetchone()
+        row = await cursor.fetchone()
         if row is None:
             return None
         value_json, expires = row
         if time.monotonic() > expires:
-            self._conn.execute("DELETE FROM cache WHERE key = ?", (key,))
-            self._conn.commit()
+            await conn.execute("DELETE FROM cache WHERE key = ?", (key,))
+            await conn.commit()
             return None
         return json.loads(value_json)
 
     async def set(self, key: str, value: dict[str, Any], ttl: int):
+        conn = await self._get_conn()
         expires = time.monotonic() + ttl
-        self._conn.execute(
+        await conn.execute(
             "INSERT OR REPLACE INTO cache (key, value, expires) VALUES (?, ?, ?)",
             (key, json.dumps(value), expires),
         )
-        self._conn.commit()
-        count = self._conn.execute("SELECT COUNT(*) FROM cache").fetchone()[0]
+        await conn.commit()
+        cursor = await conn.execute("SELECT COUNT(*) FROM cache")
+        count = (await cursor.fetchone())[0]
         if count > self._max_size:
-            self._conn.execute(
+            await conn.execute(
                 "DELETE FROM cache WHERE key IN (SELECT key FROM cache ORDER BY expires ASC LIMIT ?)",
                 (count - self._max_size,),
             )
-            self._conn.commit()
+            await conn.commit()
 
     async def delete(self, key: str):
-        self._conn.execute("DELETE FROM cache WHERE key = ?", (key,))
-        self._conn.commit()
+        conn = await self._get_conn()
+        await conn.execute("DELETE FROM cache WHERE key = ?", (key,))
+        await conn.commit()
 
     async def clear(self):
-        self._conn.execute("DELETE FROM cache")
-        self._conn.commit()
+        conn = await self._get_conn()
+        await conn.execute("DELETE FROM cache")
+        await conn.commit()
 
     async def size(self) -> int:
-        return self._conn.execute("SELECT COUNT(*) FROM cache").fetchone()[0]
+        conn = await self._get_conn()
+        cursor = await conn.execute("SELECT COUNT(*) FROM cache")
+        return (await cursor.fetchone())[0]
+
+    async def close(self):
+        if self._conn:
+            await self._conn.close()
+            self._conn = None
 
 
 class CacheMiddleware:
@@ -184,6 +202,13 @@ class CacheMiddleware:
         await self._backend.clear()
         self._hits = 0
         self._misses = 0
+
+    async def size(self) -> int:
+        return await self._backend.size()
+
+    async def close(self):
+        if hasattr(self._backend, "close"):
+            await self._backend.close()
 
     @property
     def hit_rate(self) -> float:

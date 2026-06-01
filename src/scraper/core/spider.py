@@ -69,7 +69,8 @@ class Spider(abc.ABC):
         return item
 
     def should_follow(self, url: str) -> bool:
-        parsed = __import__("urllib.parse").urlparse(url)
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
         if self.allowed_domains:
             return any(domain in parsed.netloc for domain in self.allowed_domains)
         return True

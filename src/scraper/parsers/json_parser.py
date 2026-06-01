@@ -52,7 +52,7 @@ class JSONParser:
                 self._traverse(data[part], parts, depth + 1, results)
         elif isinstance(data, list):
             for item in data:
-                self._traverse(item, parts, depth + 1, results)
+                self._traverse(item, parts, depth, results)
 
     def find(self, predicate: callable) -> list[Any]:
         results = []
