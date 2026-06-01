@@ -46,8 +46,8 @@ def crawl(
     log_level = "DEBUG" if verbose else config.get("settings", {}).get("log_level", "INFO")
     setup_logger(level=log_level)
 
-    console.print("[bold green]Web Scraper[/bold green]")
-    console.print(f"Backend: {backend}, Concurrency: {concurrency}")
+    console.print("[bold][green]Web Scraper[/green][/bold]")
+    console.print(f"Backend: {escape(backend)}, Concurrency: {escape(str(concurrency))}")
 
     if not url and not config.get("scraper", {}).get("start_urls"):
         console.print("[red]No URL provided. Use --url or set start_urls in config.[/red]")
@@ -93,7 +93,7 @@ def crawl(
         console.print(f"  Errors: {stats['errors']}")
 
         if output:
-            console.print(f"Output saved to {output}")
+            console.print(f"Output saved to {escape(output)}")
 
     asyncio.run(_run())
 
@@ -140,7 +140,7 @@ def export(
     output: str = typer.Option("data/exports/export", "--output", "-o", help="Output path"),
 ):
     """Экспорт данных."""
-    console.print(f"Exporting to {format} format...")
+    console.print(f"Exporting to {escape(format)} format...")
 
 
 @app.command()
