@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from scraper.core.retry import RetryHandler, RetryPolicy, RetryableStatusError
+from scraper.core.retry import RetryableStatusError, RetryHandler, RetryPolicy
 
 
 @pytest.mark.asyncio

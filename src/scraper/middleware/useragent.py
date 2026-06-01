@@ -7,10 +7,8 @@ from __future__ import annotations
 import random
 from itertools import cycle
 from pathlib import Path
-from typing import Optional
 
 from loguru import logger
-
 
 DEFAULT_USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -29,8 +27,8 @@ class UserAgentRotator:
         self,
         enabled: bool = True,
         mode: str = "random",
-        user_agents: Optional[list[str]] = None,
-        file_path: Optional[str] = None,
+        user_agents: list[str] | None = None,
+        file_path: str | None = None,
     ):
         self.enabled = enabled
         self.mode = mode

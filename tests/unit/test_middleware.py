@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import pytest
 
-from scraper.middleware.proxy import ProxyRotator, Proxy
-from scraper.middleware.useragent import UserAgentRotator
 from scraper.middleware.cache import CacheMiddleware
+from scraper.middleware.proxy import ProxyRotator
+from scraper.middleware.useragent import UserAgentRotator
 
 
 class TestProxyRotator:

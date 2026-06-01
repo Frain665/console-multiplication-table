@@ -4,36 +4,34 @@ XPath и CSS селекторы с использованием parsel.
 
 from __future__ import annotations
 
-from typing import Any, Optional
-
 from parsel import Selector as ParselSelector
 
 
 class Selector:
-    def __init__(self, text: str, root: Optional["Selector"] = None):
+    def __init__(self, text: str, root: Selector | None = None):
         self._sel = ParselSelector(text=text)
         self._root = root
 
     @classmethod
-    def from_response(cls, response_text: str) -> "Selector":
+    def from_response(cls, response_text: str) -> Selector:
         return cls(response_text)
 
-    def xpath(self, query: str, **kwargs) -> list["Selector"]:
+    def xpath(self, query: str, **kwargs) -> list[Selector]:
         results = self._sel.xpath(query, **kwargs)
         return [self._wrap(r) for r in results]
 
-    def css(self, query: str) -> list["Selector"]:
+    def css(self, query: str) -> list[Selector]:
         results = self._sel.css(query)
         return [self._wrap(r) for r in results]
 
     def re(self, regex: str) -> list[str]:
         return self._sel.re(regex)
 
-    def re_first(self, regex: str, default: Optional[str] = None) -> Optional[str]:
+    def re_first(self, regex: str, default: str | None = None) -> str | None:
         results = self._sel.re(regex)
         return results[0] if results else default
 
-    def get(self) -> Optional[str]:
+    def get(self) -> str | None:
         return self._sel.get()
 
     def get_all(self) -> list[str]:
@@ -66,7 +64,7 @@ class Selector:
                 texts.append(t.strip())
         return separator.join(texts)
 
-    def _wrap(self, sel: ParselSelector) -> "Selector":
+    def _wrap(self, sel: ParselSelector) -> Selector:
         result = Selector.__new__(Selector)
         result._sel = sel
         result._root = self._root or self

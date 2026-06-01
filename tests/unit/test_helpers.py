@@ -5,10 +5,10 @@
 from __future__ import annotations
 
 from scraper.utils.helpers import (
-    normalize_url,
-    extract_domain,
-    sanitize_filename,
     chunk_list,
+    extract_domain,
+    normalize_url,
+    sanitize_filename,
     truncate_text,
     url_fingerprint,
 )

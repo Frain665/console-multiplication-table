@@ -4,15 +4,14 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
-from typing import Any, Generator, Optional
+from typing import Any
 
 import orjson
 
 
 class JSONParser:
-    def __init__(self, data: Optional[str] = None):
+    def __init__(self, data: str | None = None):
         self._data: Any = None
         if data:
             self.load(data)

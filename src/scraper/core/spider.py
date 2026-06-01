@@ -6,12 +6,17 @@
 from __future__ import annotations
 
 import abc
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
-from typing import Any, AsyncGenerator, Optional
+from typing import TYPE_CHECKING, Any
 
 from loguru import logger
 
-from scraper.core.engine import Engine, Request, Response
+from scraper.core.models import Request, Response
+from scraper.core.engine import Engine
+
+if TYPE_CHECKING:
+    from scraper.middleware.js_render import JSRenderConfig
 
 
 @dataclass
@@ -24,7 +29,7 @@ class SpiderResponse:
     from_cache: bool = False
 
     @classmethod
-    def from_engine_response(cls, response: Response) -> "SpiderResponse":
+    def from_engine_response(cls, response: Response) -> SpiderResponse:
         return cls(
             url=response.url,
             status=response.status_code,
@@ -40,8 +45,9 @@ class Spider(abc.ABC):
     allowed_domains: list[str] = []
     start_urls: list[str] = []
     custom_settings: dict[str, Any] = {}
+    js_render_config: JSRenderConfig | None = None
 
-    def __init__(self, engine: Optional[Engine] = None):
+    def __init__(self, engine: Engine | None = None):
         self.engine = engine
         self._seen_urls: set[str] = set()
         self._stats: dict[str, int] = {

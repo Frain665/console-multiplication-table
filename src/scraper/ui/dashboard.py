@@ -5,7 +5,6 @@ Streamlit dashboard для мониторинга краулера.
 from __future__ import annotations
 
 import asyncio
-from typing import Any
 
 import streamlit as st
 

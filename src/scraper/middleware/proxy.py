@@ -7,9 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 import httpx
 from loguru import logger
@@ -30,7 +29,7 @@ class ProxyRotator:
         self,
         enabled: bool = False,
         rotation: str = "round_robin",
-        list_path: Optional[str] = None,
+        list_path: str | None = None,
         check_url: str = "https://httpbin.org/ip",
         check_timeout: int = 10,
         refresh_interval: int = 300,
@@ -62,7 +61,7 @@ class ProxyRotator:
     def add_proxy(self, url: str, weight: int = 1):
         self._proxies.append(Proxy(url=url, weight=weight))
 
-    async def get_proxy(self) -> Optional[str]:
+    async def get_proxy(self) -> str | None:
         if not self.enabled or not self._proxies:
             return None
 

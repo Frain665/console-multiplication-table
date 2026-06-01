@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 from dotenv import load_dotenv
@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     log_format: str = "json"
 
 
-def load_config(path: Optional[str] = None) -> dict[str, Any]:
+def load_config(path: str | None = None) -> dict[str, Any]:
     load_dotenv()
 
     config: dict[str, Any] = {}

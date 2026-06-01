@@ -7,7 +7,8 @@ from __future__ import annotations
 import hashlib
 import re
 import time
-from typing import Any, Callable, TypeVar
+from collections.abc import Callable
+from typing import TypeVar
 from urllib.parse import urlparse
 
 T = TypeVar("T")

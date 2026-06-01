@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
@@ -13,39 +13,39 @@ class HTMLParser:
     def __init__(self, html: str, parser: str = "lxml"):
         self._soup = BeautifulSoup(html, parser)
 
-    def find(self, selector: str, **kwargs) -> Optional[Tag]:
+    def find(self, selector: str, **kwargs) -> Tag | None:
         return self._soup.find(selector, **kwargs)
 
     def find_all(self, selector: str, **kwargs) -> list[Tag]:
         return self._soup.find_all(selector, **kwargs)
 
-    def select_one(self, css_selector: str) -> Optional[Tag]:
+    def select_one(self, css_selector: str) -> Tag | None:
         return self._soup.select_one(css_selector)
 
     def select(self, css_selector: str) -> list[Tag]:
         return self._soup.select(css_selector)
 
-    def get_text(self, selector: str, separator: str = " ", strip: bool = True) -> Optional[str]:
+    def get_text(self, selector: str, separator: str = " ", strip: bool = True) -> str | None:
         el = self._soup.select_one(selector)
         if el is None:
             return None
         text = el.get_text(separator=separator)
         return text.strip() if strip else text
 
-    def get_attr(self, selector: str, attr: str) -> Optional[str]:
+    def get_attr(self, selector: str, attr: str) -> str | None:
         el = self._soup.select_one(selector)
         if el is None:
             return None
         value = el.get(attr)
         return str(value) if value else None
 
-    def get_href(self, selector: str) -> Optional[str]:
+    def get_href(self, selector: str) -> str | None:
         return self.get_attr(selector, "href")
 
-    def get_src(self, selector: str) -> Optional[str]:
+    def get_src(self, selector: str) -> str | None:
         return self.get_attr(selector, "src")
 
-    def extract_links(self, base_url: Optional[str] = None) -> list[str]:
+    def extract_links(self, base_url: str | None = None) -> list[str]:
         links = []
         for a in self._soup.find_all("a", href=True):
             href = a["href"]

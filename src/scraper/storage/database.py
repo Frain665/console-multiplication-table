@@ -5,13 +5,11 @@ PostgreSQL + SQLAlchemy async модели.
 from __future__ import annotations
 
 import datetime
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import (
-    Column,
     DateTime,
     Float,
-    ForeignKey,
     Integer,
     String,
     Text,
@@ -23,7 +21,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from scraper.utils.logger import logger
 
@@ -39,13 +37,13 @@ class Page(Base):
     url: Mapped[str] = mapped_column(String(2048), unique=True, index=True)
     domain: Mapped[str] = mapped_column(String(255), index=True)
     status_code: Mapped[int] = mapped_column(Integer, default=0)
-    title: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    html: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    text_content: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    content_type: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    title: Mapped[str | None] = mapped_column(Text, nullable=True)
+    html: Mapped[str | None] = mapped_column(Text, nullable=True)
+    text_content: Mapped[str | None] = mapped_column(Text, nullable=True)
+    content_type: Mapped[str | None] = mapped_column(String(255), nullable=True)
     depth: Mapped[int] = mapped_column(Integer, default=0)
     response_time: Mapped[float] = mapped_column(Float, default=0.0)
-    error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
     crawled_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -67,13 +65,13 @@ class CrawlJob(Base):
     total_pages: Mapped[int] = mapped_column(Integer, default=0)
     scraped_pages: Mapped[int] = mapped_column(Integer, default=0)
     errors: Mapped[int] = mapped_column(Integer, default=0)
-    started_at: Mapped[Optional[datetime.datetime]] = mapped_column(
+    started_at: Mapped[datetime.datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
-    finished_at: Mapped[Optional[datetime.datetime]] = mapped_column(
+    finished_at: Mapped[datetime.datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
-    config: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    config: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -102,7 +100,7 @@ class RequestLog(Base):
     response_time: Mapped[float] = mapped_column(Float, default=0.0)
     backend: Mapped[str] = mapped_column(String(50), default="httpx")
     from_cache: Mapped[bool] = mapped_column(default=False)
-    error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -154,7 +152,7 @@ class Database:
             await session.refresh(page)
             return page
 
-    async def get_page(self, url: str) -> Optional[Page]:
+    async def get_page(self, url: str) -> Page | None:
         async with self._session_factory() as session:
             stmt = select(Page).where(Page.url == url)
             result = await session.execute(stmt)

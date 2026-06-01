@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import asyncio
 from enum import Enum
-from typing import Any, Optional
 
 import httpx
 from loguru import logger
@@ -33,7 +32,7 @@ class CaptchaSolver:
         self.api_key = api_key
         self.auto_detect = auto_detect
         self.timeout = timeout
-        self._client: Optional[httpx.AsyncClient] = None
+        self._client: httpx.AsyncClient | None = None
 
     async def solve(
         self,
@@ -41,7 +40,7 @@ class CaptchaSolver:
         page_url: str,
         captcha_type: CaptchaType = CaptchaType.RECAPTCHAV2,
         **kwargs,
-    ) -> Optional[str]:
+    ) -> str | None:
         if self.solver == "none" or not self.api_key:
             logger.warning("CAPTCHA solver not configured")
             return None
@@ -56,7 +55,7 @@ class CaptchaSolver:
             logger.error(f"Unknown CAPTCHA solver: {self.solver}")
             return None
 
-    async def detect_and_solve(self, html: str, page_url: str) -> Optional[str]:
+    async def detect_and_solve(self, html: str, page_url: str) -> str | None:
         if not self.auto_detect:
             return None
 
@@ -66,7 +65,7 @@ class CaptchaSolver:
             return await self.solve(site_key, page_url, captcha_type)
         return None
 
-    def _detect(self, html: str) -> tuple[Optional[CaptchaType], Optional[str]]:
+    def _detect(self, html: str) -> tuple[CaptchaType | None, str | None]:
         import re
 
         # reCAPTCHA v2
@@ -88,7 +87,7 @@ class CaptchaSolver:
 
     async def _solve_anticaptcha(
         self, site_key: str, page_url: str, captcha_type: CaptchaType, **kwargs
-    ) -> Optional[str]:
+    ) -> str | None:
         if self._client is None:
             self._client = httpx.AsyncClient(base_url="https://api.anticaptcha.com", timeout=self.timeout)
 
@@ -139,7 +138,7 @@ class CaptchaSolver:
 
     async def _solve_twocaptcha(
         self, site_key: str, page_url: str, captcha_type: CaptchaType, **kwargs
-    ) -> Optional[str]:
+    ) -> str | None:
         if self._client is None:
             self._client = httpx.AsyncClient(timeout=self.timeout)
 
@@ -181,7 +180,7 @@ class CaptchaSolver:
 
     async def _solve_capsolver(
         self, site_key: str, page_url: str, captcha_type: CaptchaType, **kwargs
-    ) -> Optional[str]:
+    ) -> str | None:
         if self._client is None:
             self._client = httpx.AsyncClient(
                 base_url="https://api.capsolver.com", timeout=self.timeout

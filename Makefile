@@ -69,7 +69,7 @@ run-dashboard:
 	streamlit run src/scraper/ui/dashboard.py
 
 run-api:
-	uvicorn src.scraper.ui.dashboard:app --host 0.0.0.0 --port 8000 --reload
+	uvicorn src.scraper.ui.api:app --host 0.0.0.0 --port 8000 --reload
 
 # === Docker ===
 docker-build:

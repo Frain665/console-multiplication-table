@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import asyncio
 import random
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable, Optional
+from typing import Any
 
 from loguru import logger
 
@@ -31,16 +32,16 @@ class RetryPolicy:
 
 
 class RetryHandler:
-    def __init__(self, policy: Optional[RetryPolicy] = None, **kwargs):
+    def __init__(self, policy: RetryPolicy | None = None, **kwargs):
         self.policy = policy or RetryPolicy(**kwargs)
 
     async def execute_with_retry(
         self,
         coro_factory: Callable[[], Awaitable[Any]],
-        policy: Optional[RetryPolicy] = None,
+        policy: RetryPolicy | None = None,
     ) -> Any:
         p = policy or self.policy
-        last_exception: Optional[Exception] = None
+        last_exception: Exception | None = None
 
         for attempt in range(p.max_retries + 1):
             try:

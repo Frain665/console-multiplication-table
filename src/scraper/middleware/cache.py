@@ -11,15 +11,15 @@ import sqlite3
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any, Optional
-from urllib.parse import urlencode, urlparse, parse_qs
+from typing import Any
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from loguru import logger
 
 
 class CacheBackend(ABC):
     @abstractmethod
-    async def get(self, key: str) -> Optional[dict[str, Any]]: ...
+    async def get(self, key: str) -> dict[str, Any] | None: ...
 
     @abstractmethod
     async def set(self, key: str, value: dict[str, Any], ttl: int): ...
@@ -39,7 +39,7 @@ class MemoryBackend(CacheBackend):
         self._cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self._max_size = max_size
 
-    async def get(self, key: str) -> Optional[dict[str, Any]]:
+    async def get(self, key: str) -> dict[str, Any] | None:
         if key not in self._cache:
             return None
         expires, value = self._cache[key]
@@ -78,7 +78,7 @@ class SQLiteBackend(CacheBackend):
         self._conn.commit()
         self._max_size = max_size
 
-    async def get(self, key: str) -> Optional[dict[str, Any]]:
+    async def get(self, key: str) -> dict[str, Any] | None:
         cursor = self._conn.execute(
             "SELECT value, expires FROM cache WHERE key = ?", (key,)
         )
@@ -126,7 +126,7 @@ class CacheMiddleware:
         backend: str = "sqlite",
         ttl: int = 3600,
         max_size: int = 500,
-        ignore_params: Optional[list[str]] = None,
+        ignore_params: list[str] | None = None,
     ):
         self.enabled = enabled
         self.ttl = ttl
@@ -159,7 +159,7 @@ class CacheMiddleware:
         normalized = self._normalize_url(url)
         return hashlib.sha256(normalized.encode()).hexdigest()
 
-    async def get(self, url: str) -> Optional[dict[str, Any]]:
+    async def get(self, url: str) -> dict[str, Any] | None:
         if not self.enabled:
             return None
         key = self._make_key(url)
@@ -170,7 +170,7 @@ class CacheMiddleware:
         self._misses += 1
         return None
 
-    async def set(self, url: str, response: dict[str, Any], ttl: Optional[int] = None):
+    async def set(self, url: str, response: dict[str, Any], ttl: int | None = None):
         if not self.enabled:
             return
         key = self._make_key(url)

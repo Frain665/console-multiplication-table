@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from scraper.utils.logger import logger
 
 
 class SessionManager:
-    def __init__(self, storage_dir: Optional[Path] = None):
+    def __init__(self, storage_dir: Path | None = None):
         self._cookies: dict[str, list[dict[str, Any]]] = {}
         self._headers: dict[str, dict[str, str]] = {}
         self._storage_dir = storage_dir or Path(".session")

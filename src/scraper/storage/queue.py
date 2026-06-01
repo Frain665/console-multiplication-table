@@ -6,7 +6,7 @@ Bloom фильтр для дедупликации URL.
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Optional
+from typing import Any
 
 from loguru import logger
 
@@ -53,7 +53,7 @@ class TaskQueue:
             await r.lpush(key, payload)
         logger.debug(f"Pushed to queue '{queue}': {data.get('url', '')}")
 
-    async def pop(self, queue: str, timeout: int = 0) -> Optional[dict[str, Any]]:
+    async def pop(self, queue: str, timeout: int = 0) -> dict[str, Any] | None:
         r = await self._get_redis()
         key = f"queue:{queue}"
         result = await r.brpop(key, timeout=timeout)
@@ -74,13 +74,13 @@ class TaskQueue:
 
     async def _check_bloom(self, url: str) -> bool:
         r = await self._get_redis()
-        key = f"bloom:urls"
+        key = "bloom:urls"
         fp = hashlib.sha256(url.encode()).hexdigest()
         return bool(await r.getbit(key, int(fp[:15], 16) % (10 ** 7)))
 
     async def _add_bloom(self, url: str):
         r = await self._get_redis()
-        key = f"bloom:urls"
+        key = "bloom:urls"
         fp = hashlib.sha256(url.encode()).hexdigest()
         await r.setbit(key, int(fp[:15], 16) % (10 ** 7), 1)
 
@@ -93,7 +93,8 @@ class TaskQueue:
 if app is not None:
     @app.task(bind=True, max_retries=3, soft_time_limit=600)
     def crawl_task(self, url: str, spider_name: str, **kwargs):
-        from scraper.core.engine import Engine, Request
+        from scraper.core.engine import Engine
+        from scraper.core.models import Request
         from scraper.ui.cli import get_spider
 
         engine = Engine()
@@ -102,6 +103,7 @@ if app is not None:
             raise ValueError(f"Spider '{spider_name}' not found")
 
         import asyncio
+
         from scraper.utils.logger import setup_logger
 
         setup_logger()

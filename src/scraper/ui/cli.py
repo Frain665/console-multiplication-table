@@ -5,15 +5,14 @@ Typer CLI для управления скрапером.
 from __future__ import annotations
 
 import asyncio
-from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 
-from scraper.core.engine import Engine, EngineBackend, Request
+from scraper.core.engine import Engine, EngineBackend
+from scraper.core.models import Request
 from scraper.core.spider import Spider
 from scraper.utils.config import load_config
 from scraper.utils.logger import setup_logger
@@ -28,11 +27,11 @@ console = Console()
 
 @app.command()
 def crawl(
-    url: Optional[str] = typer.Option(None, "--url", "-u", help="Start URL"),
-    config_path: Optional[str] = typer.Option(
+    url: str | None = typer.Option(None, "--url", "-u", help="Start URL"),
+    config_path: str | None = typer.Option(
         None, "--config", "-c", help="Path to config file"
     ),
-    output: Optional[str] = typer.Option(
+    output: str | None = typer.Option(
         None, "--output", "-o", help="Output file path"
     ),
     max_pages: int = typer.Option(0, "--max-pages", "-m", help="Max pages to crawl"),
@@ -111,7 +110,7 @@ def list_spiders():
 
 @app.command()
 def list_jobs(
-    status: Optional[str] = typer.Option(None, "--status", "-s", help="Filter by status"),
+    status: str | None = typer.Option(None, "--status", "-s", help="Filter by status"),
 ):
     """Список задач краулера."""
     console.print("[yellow]Jobs listing - requires database connection[/yellow]")
@@ -150,9 +149,13 @@ def version():
     console.print(f"Web Scraper v{__version__}")
 
 
-def get_spider(name: str) -> Optional[type[Spider]]:
-    spiders = {
+def get_spider(name: str) -> type[Spider] | None:
+    from scraper.spiders import GenericSpider, HabrSpider, NewsSpider
+    spiders: dict[str, type[Spider]] = {
         "base": Spider,
+        "generic": GenericSpider,
+        "habr": HabrSpider,
+        "news": NewsSpider,
     }
     return spiders.get(name)
 

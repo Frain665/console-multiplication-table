@@ -7,63 +7,23 @@ from __future__ import annotations
 
 import asyncio
 import enum
-from dataclasses import dataclass, field
-from typing import Any, Optional
-from urllib.parse import urlparse
+from typing import Any
 
 import httpx
 from loguru import logger
 
+from scraper.core.models import Request, Response
 from scraper.core.retry import RetryHandler
 from scraper.core.throttler import Throttler
-from scraper.middleware.useragent import UserAgentRotator
+from scraper.middleware.anti_detect import CloudflareBypass, StealthEngine
 from scraper.middleware.proxy import ProxyRotator
+from scraper.middleware.useragent import UserAgentRotator
 
 
 class EngineBackend(str, enum.Enum):
     HTTPX = "httpx"
     PLAYWRIGHT = "playwright"
     AUTO = "auto"
-
-
-@dataclass
-class Request:
-    url: str
-    method: str = "GET"
-    headers: dict[str, str] = field(default_factory=dict)
-    params: dict[str, str] = field(default_factory=dict)
-    data: Optional[dict[str, Any]] = None
-    json_data: Optional[dict[str, Any]] = None
-    cookies: dict[str, str] = field(default_factory=dict)
-    timeout: float = 30.0
-    follow_redirects: bool = True
-    max_redirects: int = 5
-    use_playwright: bool = False
-    priority: int = 0
-    metadata: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class Response:
-    url: str
-    status_code: int
-    headers: dict[str, str]
-    text: str
-    content: bytes
-    elapsed: float
-    encoding: str = "utf-8"
-    history: list[dict[str, Any]] = field(default_factory=list)
-    metadata: dict[str, Any] = field(default_factory=dict)
-    from_cache: bool = False
-    backend: str = "httpx"
-
-    @property
-    def ok(self) -> bool:
-        return 200 <= self.status_code < 400
-
-    def json(self) -> Any:
-        import orjson
-        return orjson.loads(self.text)
 
 
 class Engine:
@@ -81,12 +41,16 @@ class Engine:
         retry_backoff: float = 1.0,
         retry_backoff_max: float = 60.0,
         semaphore_size: int = 20,
-        proxy_rotator: Optional[ProxyRotator] = None,
-        user_agent_rotator: Optional[UserAgentRotator] = None,
-        throttler: Optional[Throttler] = None,
-        retry_handler: Optional[RetryHandler] = None,
+        proxy_rotator: ProxyRotator | None = None,
+        user_agent_rotator: UserAgentRotator | None = None,
+        throttler: Throttler | None = None,
+        retry_handler: RetryHandler | None = None,
+        cloudflare_bypass: bool = True,
+        stealth: bool = True,
     ):
         self.backend = EngineBackend(backend)
+        self.cloudflare_bypass = cloudflare_bypass
+        self.stealth = stealth
         self.timeout = timeout
         self.http2 = http2
         self.verify_ssl = verify_ssl
@@ -95,9 +59,9 @@ class Engine:
         self.retry_on_failure = retry_on_failure
 
         self._semaphore = asyncio.Semaphore(semaphore_size)
-        self._client: Optional[httpx.AsyncClient] = None
-        self._playwright_context: Optional[Any] = None
-        self._playwright_browser: Optional[Any] = None
+        self._client: httpx.AsyncClient | None = None
+        self._playwright_context: Any | None = None
+        self._playwright_browser: Any | None = None
         self._closed = False
 
         self.proxy_rotator = proxy_rotator or ProxyRotator()
@@ -129,14 +93,16 @@ class Engine:
                     proxies = str(proxy_url)
 
             timeout_config = httpx.Timeout(self.timeout)
-            self._client = httpx.AsyncClient(
-                http2=self.http2,
-                verify=self.verify_ssl,
-                follow_redirects=self.follow_redirects,
-                timeout=timeout_config,
-                limits=limits,
-                proxies=proxies,
-            )
+            client_kwargs: dict[str, Any] = {
+                "http2": self.http2,
+                "verify": self.verify_ssl,
+                "follow_redirects": self.follow_redirects,
+                "timeout": timeout_config,
+                "limits": limits,
+            }
+            if proxies:
+                client_kwargs["proxy"] = proxies
+            self._client = httpx.AsyncClient(**client_kwargs)
         return self._client
 
     async def _get_playwright_page(self):
@@ -152,6 +118,9 @@ class Engine:
                 user_agent=self.user_agent_rotator.get(),
             )
         page = await self._playwright_context.new_page()
+        if self.stealth:
+            stealth_engine = StealthEngine()
+            await stealth_engine.apply_stealth(page)
         return page
 
     async def fetch(self, request: Request) -> Response:
@@ -208,8 +177,16 @@ class Engine:
                 )
 
         if self.retry_on_failure:
-            return await self.retry_handler.execute_with_retry(_do_fetch)
-        return await _do_fetch()
+            response = await self.retry_handler.execute_with_retry(_do_fetch)
+        else:
+            response = await _do_fetch()
+
+        if self.cloudflare_bypass and response.status_code in (403, 503):
+            logger.warning(f"Cloudflare detected on {request.url}, falling back to bypass")
+            bypass = CloudflareBypass(timeout=request.timeout)
+            return await bypass.fetch(request.url)
+
+        return response
 
     async def _fetch_playwright(self, request: Request) -> Response:
         async def _do_fetch() -> Response:

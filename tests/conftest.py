@@ -4,16 +4,16 @@
 
 from __future__ import annotations
 
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
 import pytest
 import pytest_asyncio
 
 from scraper.core.engine import Engine, EngineBackend
 from scraper.core.throttler import Throttler
+from scraper.middleware.cache import CacheMiddleware
 from scraper.middleware.proxy import ProxyRotator
 from scraper.middleware.useragent import UserAgentRotator
-from scraper.middleware.cache import CacheMiddleware
 
 
 @pytest.fixture

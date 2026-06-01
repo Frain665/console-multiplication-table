@@ -5,7 +5,6 @@ Mock HTTP сервер для тестов.
 from __future__ import annotations
 
 import json
-from typing import Optional
 
 import httpx
 import respx

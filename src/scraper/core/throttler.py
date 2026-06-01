@@ -8,7 +8,6 @@ from __future__ import annotations
 import asyncio
 import time
 from collections import defaultdict
-from typing import Optional
 
 import httpx
 from loguru import logger
@@ -17,7 +16,7 @@ from loguru import logger
 class RobotsTxtParser:
     def __init__(self):
         self._cache: dict[str, dict[str, Any]] = {}
-        self._client: Optional[httpx.AsyncClient] = None
+        self._client: httpx.AsyncClient | None = None
 
     async def get_crawl_delay(self, url: str, user_agent: str = "*") -> float:
         domain = self._get_domain(url)

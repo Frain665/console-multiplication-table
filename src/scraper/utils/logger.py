@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from loguru import logger
 
@@ -14,7 +13,7 @@ from loguru import logger
 def setup_logger(
     level: str = "INFO",
     format: str = "json",
-    file_path: Optional[str] = None,
+    file_path: str | None = None,
     rotation: str = "100 MB",
     retention: str = "30 days",
 ):
